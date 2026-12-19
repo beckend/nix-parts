@@ -12,9 +12,12 @@ let
     nixfmt
 
     # The linters of the format and check workflow: statix for Nix
-    # anti-patterns, deadnix for unused declarations.
+    # anti-patterns, deadnix for unused declarations, and nix-lint as
+    # the one entry point that runs the whole set (check by default,
+    # `nix-lint fix` to apply).
     statix
     deadnix
+    pkgs."nix-parts".development.nix.nix-lint
 
     # This repo's own parts, the way /etc/nixos's shell carries its own.
     # The root attr is hyphenated, so expression access quotes it
