@@ -13,6 +13,7 @@
 # package.nix itself.
 {
   inputs,
+  numCpuCores,
 }:
 final: prev:
 let
@@ -34,4 +35,10 @@ packages
   # conflicts; ours (nixpkgs via follows, systems) are the same bytes
   # or absent on their side.
   inputs = (prev.inputs or { }) // inputs;
+
+  # The machine's real core count (per system), for packages that scale
+  # their build or runtime parallelism to the host -- ai-agent-base's
+  # logic, adopted. Exposed as a per-system attrset, keyed by the system
+  # string; see flake/evaluations/for-each-system/num-cpu-cores.nix.
+  inherit numCpuCores;
 }
