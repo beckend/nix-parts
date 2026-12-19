@@ -14,7 +14,7 @@
 {
   inputs,
 }:
-final: _prev:
+final: prev:
 let
   packages = inputs.nixpkgs.lib.packagesFromDirectoryRecursive {
     inherit (final) callPackage;
@@ -25,5 +25,13 @@ packages
 // {
   # Expose flake inputs so packages can access e.g. inputs.<x>.outPath
   # via callPackage's auto-arg resolution (the /etc/nixos convention).
-  inherit inputs;
+  #
+  # MERGE with what the host set already carries instead of replacing:
+  # `inherit inputs` clobbers a host set's own flake inputs (a shallow
+  # // per attribute), and nexus-trade's dev containers read
+  # inputs.nix-snapshotter from theirs -- clobbered sets eval with
+  # "attribute 'nix-snapshotter' missing". Host inputs win on key
+  # conflicts; ours (nixpkgs via follows, systems) are the same bytes
+  # or absent on their side.
+  inputs = (prev.inputs or { }) // inputs;
 }
