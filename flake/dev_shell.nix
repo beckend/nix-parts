@@ -17,12 +17,10 @@ let
     # `nix-lint fix` to apply).
     statix
     deadnix
-    pkgs."nix-parts".development.nix.nix-lint
+    pkgs.nix_parts.development.nix.nix-lint
 
     # This repo's own parts, the way /etc/nixos's shell carries its own.
-    # The root attr is hyphenated, so expression access quotes it
-    # (pkgs.nix-parts... would parse as subtraction).
-    pkgs."nix-parts".development.ai.agents.de.deepseek-harness
+    pkgs.nix_parts.development.ai.agents.de.deepseek-harness
   ];
 in
 {

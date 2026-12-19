@@ -35,7 +35,7 @@
       # Consumption from another flake, via the overlay:
       #   overlays = [ inputs.nix-parts.overlays.default ];
       # after which the parts are, in the repo's namespace,
-      # pkgs."nix-parts".development.ai.agents.de.deepseek-harness and so on.
+      # pkgs.nix_parts.development.ai.agents.de.deepseek-harness and so on.
       overlays = overlays-merged;
 
       # Optional NixOS parts; see flake/functions/nixos-modules-outputs.nix.
@@ -46,7 +46,7 @@
       # which exposes its package set the same way and has no `packages`
       # output at all -- `nix flake check` requires packages.<system> to be
       # flat, so the namespaced tree can only live here):
-      #   nix build .#nix-parts.development.ai.agents.de.deepseek-harness
+      #   nix build .#nix_parts.development.ai.agents.de.deepseek-harness
       legacyPackages = for-each-system pkgs-for-system;
 
       devShells = for-each-system (

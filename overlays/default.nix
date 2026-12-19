@@ -1,10 +1,11 @@
 # This creates for each nested folder, for example:
-# pkgs/nix-parts/development/ai/agents/de/deepseek-harness
-#   -> nix-parts.development.ai.agents.de.deepseek-harness
+# pkgs/nix_parts/development/ai/agents/de/deepseek-harness
+#   -> nix_parts.development.ai.agents.de.deepseek-harness
 #
-# The root folder is the repo name: parts from this repo land in the
-# `nix-parts.*` namespace of whatever package set applies the overlay,
-# the way /etc/nixos lands its own parts in `this.*`.
+# The root folder names the namespace in underscore form: parts from this
+# repo land in the `nix_parts.*` namespace of whatever package set applies
+# the overlay (the way /etc/nixos lands its own parts in `this.*`), and an
+# underscore root is a bare identifier in expressions -- no quoting.
 #
 # A leaf is a directory carrying a package.nix: the scan stops there and the
 # package is named after the directory. Everything beside the package.nix
