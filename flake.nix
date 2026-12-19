@@ -27,8 +27,7 @@
         inherit nixpkgs overlays;
       };
 
-      inherit
-        (import ./flake/functions/nixos-modules-outputs.nix { })
+      inherit (import ./flake/functions/nixos-modules-outputs.nix { })
         nixosModules
         ;
     in
