@@ -1,0 +1,28 @@
+# This creates for each nested folder, for example:
+# pkgs/nix-parts/development/ai/agents/de/deepseek-harness
+#   -> nix-parts.development.ai.agents.de.deepseek-harness
+#
+# The root folder is the repo name: parts from this repo land in the
+# `nix-parts.*` namespace of whatever package set applies the overlay,
+# the way /etc/nixos lands its own parts in `this.*`.
+#
+# A leaf is a directory carrying a package.nix: the scan stops there and the
+# package is named after the directory. Everything beside the package.nix
+# (patches/, sources, ...) is invisible to the scan and is referenced by the
+# package.nix itself.
+{
+  inputs,
+}:
+final: prev:
+let
+  packages = inputs.nixpkgs.lib.packagesFromDirectoryRecursive {
+    inherit (final) callPackage;
+    directory = ./pkgs;
+  };
+in
+packages
+// {
+  # Expose flake inputs so packages can access e.g. inputs.<x>.outPath
+  # via callPackage's auto-arg resolution (the /etc/nixos convention).
+  inherit inputs;
+}

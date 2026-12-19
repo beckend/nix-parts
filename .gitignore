@@ -1,0 +1,44 @@
+# nix-build
+/result
+**/result
+result-fd
+**/*.qcow2
+**/*.fd
+
+# qemu builds
+virtio-store.*
+nixos_configurations/this_machine
+
+# machine specific
+.local
+
+# never track local scratch / plans
+tmp
+tmp/
+tmp/**
+**/*/tmp/
+
+# deploy-session scratch notes written to the repo root by agents
+/deploy-*.md
+
+# rust
+overlays/**/target
+# The standalone flakes are `path:` inputs, so Nix copies them wholesale and
+# ignores their .gitignore — but Git still has to keep their build artifacts
+# out of the parent repository. Each standalone has its own .gitignore for
+# this; these entries are the backstop for one that does not (or does not
+# have one yet), so a cargo target can never be committed by accident.
+standalone/**/target
+standalone/**/.build
+# The cargo CACHE inside a .cargo directory, not the directory itself: the
+# config.toml in it is what redirects that cache out of the input.
+standalone/**/.cargo/*
+!standalone/**/.cargo/config.toml
+
+# logs
+/scripts/maintenence/switch/logs
+/scripts/maintenence/sync/logs
+
+# python bytecode caches
+__pycache__/
+*.pyc
