@@ -52,6 +52,14 @@
       #   nix build .#nix-parts.development.ai.agents.de.deepseek-harness
       legacyPackages = for-each-system pkgs-for-system;
 
+      devShells = for-each-system (
+        system:
+        import ./flake/dev_shell.nix {
+          pkgs = pkgs-for-system system;
+          inherit inputs;
+        }
+      );
+
       formatter = for-each-system (system: (pkgs-for-system system).nixfmt);
     };
 }
