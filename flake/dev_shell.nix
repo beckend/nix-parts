@@ -1,6 +1,6 @@
 # The dev shell: the Nix tooling for the format and check workflow, this
 # repo's own parts, and the interactive fish entry (nexus-trade style).
-{ pkgs, inputs }:
+{ pkgs }:
 let
   # The base tooling. fish is appended separately below, so this list
   # stays about tooling, not about the login shell.

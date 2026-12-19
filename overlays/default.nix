@@ -13,7 +13,7 @@
 {
   inputs,
 }:
-final: prev:
+final: _prev:
 let
   packages = inputs.nixpkgs.lib.packagesFromDirectoryRecursive {
     inherit (final) callPackage;

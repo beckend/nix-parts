@@ -6,7 +6,7 @@
 # modules, for precise imports. Adding a module means a new leaf
 # directory under modules/nixos, its import line in the tree, and (for
 # direct consumption) one attribute here.
-{ }:
+_:
 let
   modules = ../../modules/nixos;
 in

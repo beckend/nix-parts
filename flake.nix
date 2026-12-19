@@ -54,7 +54,6 @@
         system:
         import ./flake/dev_shell.nix {
           pkgs = pkgs-for-system system;
-          inherit inputs;
         }
       );
 
