@@ -11,6 +11,11 @@ let
     nixd
     nixfmt
 
+    # The linters of the format and check workflow: statix for Nix
+    # anti-patterns, deadnix for unused declarations.
+    statix
+    deadnix
+
     # This repo's own parts, the way /etc/nixos's shell carries its own.
     # The root attr is hyphenated, so expression access quotes it
     # (pkgs.nix-parts... would parse as subtraction).
