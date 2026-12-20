@@ -6,6 +6,7 @@
   compaction-threshold = import ./compaction-threshold.nix;
   current-model-selection = import ./current-model-selection.nix;
   interrupted-continuation = import ./interrupted-continuation.nix;
+  retry-follows-model = import ./retry-follows-model.nix;
   retry-policy = import ./retry-policy.nix;
   stream-idle-timeout = import ./stream-idle-timeout.nix;
   token-meter = import ./token-meter.nix;
