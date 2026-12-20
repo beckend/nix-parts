@@ -13,8 +13,8 @@
   rust-bin,
   pkg-config,
   perl,
-  openssl,
-  curl,
+  cmake,
+  python3,
   stdenv,
   nix-update-script,
 }:
@@ -30,14 +30,14 @@ let
   makiSrc = fetchFromGitHub {
     owner = "beckend";
     repo = "maki";
-    rev = "5c7e4212bdb30e9279b869e5348a59588ff7a88c";
-    hash = "sha256-zB46NaUrOYAp01O2HD4kDOcoTur+Um47Qo6zoERr2xM=";
+    rev = "f0c868c622dccf31b3060c3469a03ab274adcce9";
+    hash = "sha256-/jAwLv0aDCKdxt429V2AgudQH06XjCCrjOH7Gr/T684=";
   };
 in
 
 maki-rust-platform.buildRustPackage {
   pname = "maki";
-  version = "1.0.21-fork";
+  version = "1.0.22-fork";
 
   src = makiSrc;
 
@@ -56,7 +56,22 @@ maki-rust-platform.buildRustPackage {
 
   nativeBuildInputs = [
     pkg-config
+    # aws-lc-sys, the crypto provider rustls uses, generates its assembly
+    # with perl.
     perl
+    # wasmtime ships the C headers tree-sitter's Wasm support needs, and
+    # they are installed with cmake. cmake's setup hook would try to
+    # configure maki itself, so the configure step is off.
+    cmake
+    # pyo3, the Python sandbox's binding, needs an interpreter to build
+    # against.
+    python3
+  ];
+
+  dontUseCmakeConfigure = true;
+
+  buildInputs = [
+    stdenv.cc.cc.lib
   ];
 
   # Opt out of nixpkgs' global "use the system library" switches for rust
@@ -76,26 +91,12 @@ maki-rust-platform.buildRustPackage {
   # libraries that are not in the build environment:
   #
   #   AWS_LC_SYS_USE_SYSTEM=1 requires a system-installed AWS-LC, but none was
-  #   found
+  # found
   #
   # Opting out restores the previous behaviour: every vendored -sys crate
-  # builds its own bundled C library. aws-lc-sys needs perl for that, which is
-  # already in nativeBuildInputs.
+  # builds its own bundled C library. aws-lc-sys needs perl for that, which
+  # is already in nativeBuildInputs.
   dontCargoUseSystemLibs = 1;
-
-  buildInputs = [
-    openssl
-    curl
-  ];
-
-  # isahc explicitly enables static-curl and static-ssl, so openssl-sys
-  # builds OpenSSL from source. We still set OPENSSL_DIR / PKG_CONFIG_PATH
-  # so the rest of the tree (and the dynamic-link path, if any other crate
-  # needs it) finds the Nix-provided headers.
-  OPENSSL_DIR = "${openssl.dev}";
-  OPENSSL_LIB_DIR = "${openssl.out}/lib";
-  OPENSSL_INCLUDE_DIR = "${openssl.dev}/include";
-  PKG_CONFIG_PATH = "${openssl.dev}/lib/pkgconfig:${curl.dev}/lib/pkgconfig";
 
   # Silence harmless warnings; the build is otherwise fine.
   RUSTFLAGS = lib.optionals stdenv.hostPlatform.isDarwin [
