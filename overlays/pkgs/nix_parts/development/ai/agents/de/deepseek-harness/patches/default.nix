@@ -31,6 +31,7 @@ let
     fs = import ./fs;
     host = import ./host;
     llm = import ./llm;
+    profile = import ./profile;
   };
 
   # Every patch carries the name of its file; the category is prefixed here,

@@ -32,18 +32,13 @@
       diff = ''
         --- a/lib/index.js
         +++ b/lib/index.js
-        @@ -1492,6 +1492,140 @@
+        @@ -1492,6 +1492,135 @@
          * @param sandbox - the shared sandbox-escalation API (advertisement, mode stamping, denial mapping).
          * @param selection - the plugin's selection of each call's files.
          */
         +function applyMultiEditTool(ctx, sandbox, selection) {
         +	ctx.tools.register(defineTool({
         +		name: "multiedit",
-        +		guidance: {
-        +			order: "TOOL_MULTI_EDIT",
-        +			text: "Prefer this over separate edit calls when changing one file in several places. Edits apply in order, each against the result of the previous.",
-        +			retirement: "The multiedit tool is no longer available. Its guidance no longer applies."
-        +		},
         +		description: "Apply an ordered array of literal replacements to one UTF-8 text file in a single call.",
         +		parameters: {
         +			file_path: {
@@ -173,18 +168,13 @@
          function applyEditTool(ctx, sandbox, selection) {
          	ctx.tools.register(defineTool({
          		name: "edit",
-        @@ -1857,6 +1991,83 @@
+        @@ -1857,6 +1986,78 @@
          *   `attachments`/`llm` services.
          * @param selection - the plugin's selection of each call's files.
          */
         +function applyReadManyTool(ctx, caps, selection) {
         +	ctx.tools.register(defineTool({
         +		name: "read_many",
-        +		guidance: {
-        +			order: "TOOL_READ_MANY",
-        +			text: "Read several text files in one call. Unreadable files are reported individually and never stop the others.",
-        +			retirement: "The read_many tool is no longer available. Its guidance no longer applies."
-        +		},
         +		description: "Read multiple UTF-8 text files in one call and return their contents in issue order.",
         +		parameters: {
         +			file_paths: {
@@ -257,7 +247,7 @@
          function applyReadImageTool(ctx, selection) {
          	ctx.tools.register(defineTool({
          		name: "read_image",
-        @@ -2214,6 +2425,7 @@
+        @@ -2214,6 +2415,7 @@
          	write: z.boolean().default(true),
          	edit: z.boolean().default(true),
          	applyPatch: z.boolean(),
@@ -265,7 +255,7 @@
          	readLimit: z.number().default(READ_LIMIT),
          	readMaxLineLength: z.number().default(READ_MAX_LINE_LENGTH),
          	readMaxBytes: z.number().default(READ_MAX_BYTES),
-        @@ -2223,7 +2435,8 @@
+        @@ -2223,7 +2425,8 @@
          function resolveConfig(config) {
          	return {
          		...config,
@@ -275,7 +265,7 @@
          	};
          }
          /** Every read cap counts lines/chars/bytes — a positive integer, or windowing arithmetic misbehaves silently. */
-        @@ -2244,6 +2457,12 @@
+        @@ -2244,6 +2447,12 @@
          		maxBytes: resolved.readMaxBytes,
          		streamMinSize: resolved.readStreamMinSize
          	}, selection);
@@ -288,7 +278,7 @@
          	if (resolved.readImage) ctx.inject(["attachments"], (imageCtx) => {
          		applyReadImageTool(imageCtx, selection);
          	});
-        @@ -2252,6 +2471,7 @@
+        @@ -2252,6 +2461,7 @@
          		if (resolved.write) applyWriteTool(ctx, sandbox, resolved.edit, selection);
          		if (resolved.edit) applyEditTool(ctx, sandbox, selection);
          		if (resolved.applyPatch) applyApplyPatchTool(ctx, sandbox, selection);
