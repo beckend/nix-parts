@@ -28,6 +28,7 @@ let
   categories = {
     browser = import ./browser;
     context = import ./context;
+    fs = import ./fs;
     host = import ./host;
     llm = import ./llm;
   };
