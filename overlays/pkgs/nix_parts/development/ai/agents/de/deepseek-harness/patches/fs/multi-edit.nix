@@ -32,7 +32,7 @@
       diff = ''
         --- a/lib/index.js
         +++ b/lib/index.js
-        @@ -1492,6 +1492,134 @@
+        @@ -1492,6 +1492,156 @@
          * @param sandbox - the shared sandbox-escalation API (advertisement, mode stamping, denial mapping).
          * @param selection - the plugin's selection of each call's files.
          */
@@ -82,6 +82,14 @@
         +						type: "string",
         +						required: true,
         +						description: "Canonical absolute path in the filesystem execution world."
+        +					},
+        +					before: {
+        +						type: "string",
+        +						required: true
+        +					},
+        +					after: {
+        +						type: "string",
+        +						required: true
         +					}
         +				}
         +			},
@@ -90,7 +98,12 @@
         +				text: `Applied ''${args.edits.length} edit(s) to ''${value.path}.`
         +			}],
         +			presentationMeta: (_args, value) => ({
-        +				path: value.path
+        +				path: value.path,
+        +				diffs: computeHunkDiffs(value.path, value.before, value.after).map(({ path, oldText, newText }) => ({
+        +					path,
+        +					oldText,
+        +					newText
+        +				}))
         +			})
         +		},
         +		host: "bound",
@@ -104,7 +117,9 @@
         +			const outcome = await files.fs.writeText(target, updated, void 0, exec.signal, policy);
         +			const observed = mutationResult(ctx, files.fs, target, outcome, exec);
         +			return {
-        +				path: observed.path
+        +				path: observed.path,
+        +				before: content,
+        +				after: updated
         +			};
         +		},
         +		presentCall(args) {
@@ -119,8 +134,15 @@
         +				locations: [{ path: args.file_path }]
         +			};
         +		},
-        +		presentResult() {
-        +			return void 0;
+        +		presentResult(_args, result) {
+        +			if (result.isError) return void 0;
+        +			const diffs = diffsFromMeta(result.meta);
+        +			if (diffs === void 0) return void 0;
+        +			return {
+        +				card: "diff",
+        +				title: "Multi-edit",
+        +				diffs
+        +			};
         +		}
         +	}));
         +}
@@ -167,7 +189,7 @@
          function applyEditTool(ctx, sandbox, selection) {
          	ctx.tools.register(defineTool({
          		name: "edit",
-        @@ -1857,6 +1985,85 @@
+        @@ -1857,6 +2007,85 @@
          *   `attachments`/`llm` services.
          * @param selection - the plugin's selection of each call's files.
          */
@@ -253,7 +275,7 @@
          function applyReadImageTool(ctx, selection) {
          	ctx.tools.register(defineTool({
          		name: "read_image",
-        @@ -2214,6 +2421,7 @@
+        @@ -2214,6 +2443,7 @@
          	write: z.boolean().default(true),
          	edit: z.boolean().default(true),
          	applyPatch: z.boolean(),
@@ -261,7 +283,7 @@
          	readLimit: z.number().default(READ_LIMIT),
          	readMaxLineLength: z.number().default(READ_MAX_LINE_LENGTH),
          	readMaxBytes: z.number().default(READ_MAX_BYTES),
-        @@ -2223,7 +2431,8 @@
+        @@ -2223,7 +2453,8 @@
          function resolveConfig(config) {
          	return {
          		...config,
@@ -271,7 +293,7 @@
          	};
          }
          /** Every read cap counts lines/chars/bytes — a positive integer, or windowing arithmetic misbehaves silently. */
-        @@ -2244,6 +2453,12 @@
+        @@ -2244,6 +2475,12 @@
          		maxBytes: resolved.readMaxBytes,
          		streamMinSize: resolved.readStreamMinSize
          	}, selection);
@@ -284,7 +306,7 @@
          	if (resolved.readImage) ctx.inject(["attachments"], (imageCtx) => {
          		applyReadImageTool(imageCtx, selection);
          	});
-        @@ -2252,6 +2467,7 @@
+        @@ -2252,6 +2489,7 @@
          		if (resolved.write) applyWriteTool(ctx, sandbox, resolved.edit, selection);
          		if (resolved.edit) applyEditTool(ctx, sandbox, selection);
          		if (resolved.applyPatch) applyApplyPatchTool(ctx, sandbox, selection);
