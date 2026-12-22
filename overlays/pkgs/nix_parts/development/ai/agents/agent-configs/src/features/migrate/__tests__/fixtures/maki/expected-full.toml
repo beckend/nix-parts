@@ -1,0 +1,335 @@
+# Generated from ~/.config/opencode/opencode.json by migrate-opencode-to-maki (Deno).
+# Schema: maki-config/src/providers.rs (ProviderDef / ModelDef).
+# Top-level tables are provider slugs, model tables are [[<slug>.models]],
+# and per-model thinking modes live under [[<slug>.models.thinking_fields]].
+# API keys come from opencode auth.json (type "api"), falling back to the prior providers.toml.
+# Per-model tier defaults to medium, except local quantized providers which use weak.
+
+
+[minimax-global]
+display_name = "MiniMax (Global)"
+protocol = "anthropic"
+base_url = "https://api.minimax.io/anthropic"
+discover_models = false
+api_key = ""
+
+[minimax-china]
+display_name = "MiniMax (China)"
+protocol = "anthropic"
+base_url = "https://api.minimax.cn/anthropic"
+default_model = "MiniMax-M3.1-Flash"
+discover_models = false
+api_key = ""
+
+[[minimax-china.models]]
+id = "MiniMax-M3.1-Flash"
+tier = "medium"
+context_window = 1000000
+max_output_tokens = 524288
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+pricing_input = 0.1494
+pricing_output = 0.5976
+pricing_cache_read = 0.0149
+
+[zhipuai-coding-plan-custom]
+display_name = "Z.AI (Zhipu AI Coding Plan - Custom)"
+protocol = "anthropic"
+base_url = "https://api.z.ai/api/anthropic"
+default_model = "glm-5.3"
+discover_models = false
+api_key = ""
+
+[[zhipuai-coding-plan-custom.models]]
+id = "glm-5.3"
+tier = "medium"
+context_window = 1000000
+max_output_tokens = 131072
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+
+[[zhipuai-coding-plan-custom.models]]
+id = "glm-5.3-flash"
+tier = "medium"
+context_window = 1000000
+max_output_tokens = 131072
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+[jedai-buildathon]
+display_name = "JEDAI Buildathon"
+protocol = "openai"
+base_url = "https://jedai-buildathon.eastus.cloudapp.azure.com/v1"
+default_model = "DeepSeek-V4-Flash"
+discover_models = false
+api_key = ""
+
+[[jedai-buildathon.models]]
+id = "DeepSeek-V4-Flash"
+tier = "medium"
+context_window = 1000000
+max_output_tokens = 1048576
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+
+pricing_input = 0.14
+pricing_output = 0.28
+pricing_cache_read = 0.028
+
+[jedai-buildathon.models.thinking_fields]
+adaptive = {"reasoning_content" = ""}
+
+[[jedai-buildathon.models]]
+id = "Kimi-K2.6"
+tier = "medium"
+context_window = 262144
+max_output_tokens = 1048576
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+[[jedai-buildathon.models]]
+id = "gpt-5.4-nano"
+tier = "medium"
+context_window = 400000
+max_output_tokens = 1048576
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+pricing_input = 0.2
+pricing_output = 1.25
+pricing_cache_read = 0.02
+
+[[jedai-buildathon.models]]
+id = "gpt-5.4"
+tier = "medium"
+context_window = 1050000
+max_output_tokens = 1048576
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+pricing_input = 2.5
+pricing_output = 15.0
+pricing_cache_read = 0.25
+
+[xiaomi-custom]
+display_name = "Xiaomi Token Plan (Singapore, Custom)"
+protocol = "openai"
+base_url = "https://token-plan-sgp.xiaomimimo.com/v1"
+default_model = "mimo-v2.6-flash"
+discover_models = false
+api_key = ""
+
+[[xiaomi-custom.models]]
+id = "mimo-v2.6-flash"
+tier = "medium"
+context_window = 1048576
+max_output_tokens = 131072
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+pricing_input = 0.0
+pricing_output = 0.0
+pricing_cache_read = 0.0
+
+[xiaomi-custom.models.thinking_fields]
+adaptive = {"reasoning_content" = ""}
+
+[[xiaomi-custom.models]]
+id = "mimo-v2.6-pro"
+tier = "medium"
+context_window = 1048576
+max_output_tokens = 131072
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+
+pricing_input = 0.0
+pricing_output = 0.0
+pricing_cache_read = 0.0
+
+[xiaomi-custom.models.thinking_fields]
+adaptive = {"reasoning_content" = ""}
+
+[linken]
+display_name = "linken_1"
+protocol = "openai"
+base_url = "http://ai-models-1.linken.lan/v1"
+default_model = "Ornith-1.5-35B-A3B-ROCmFP4-STRIX-LEAN"
+discover_models = false
+api_key = ""
+
+[[linken.models]]
+id = "Ornith-1.5-35B-A3B-ROCmFP4-STRIX-LEAN"
+tier = "weak"
+context_window = 262144
+max_output_tokens = 262144
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+[linken.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[[linken.models]]
+id = "ornith-1.5-35b-a3b-cybertiel-mtpv2-ice-21g"
+tier = "weak"
+context_window = 262144
+max_output_tokens = 262144
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+
+[linken.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[[linken.models]]
+id = "halogen-swift15-abliterated"
+tier = "weak"
+context_window = 262144
+max_output_tokens = 16384
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+[linken.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[linken-strix-halo-1]
+display_name = "linken-strix-halo-1_1"
+protocol = "openai"
+base_url = "http://ai-models-1.linken-strix-halo-1.lan/v1"
+default_model = "Ornith-1.5-35B-A3B-ROCmFP4-STRIX-LEAN"
+discover_models = false
+api_key = ""
+
+[[linken-strix-halo-1.models]]
+id = "Ornith-1.5-35B-A3B-ROCmFP4-STRIX-LEAN"
+tier = "weak"
+context_window = 262144
+max_output_tokens = 262144
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+[linken-strix-halo-1.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[[linken-strix-halo-1.models]]
+id = "halogen-swift15-abliterated-1M"
+tier = "weak"
+context_window = 1048576
+max_output_tokens = 16384
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+supports_vision = true
+
+[linken-strix-halo-1.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[linken-pipeline]
+display_name = "linken-pipeline_1"
+protocol = "openai"
+base_url = "http://ai-models-1.linken-pipeline.lan/v1"
+default_model = "ornith-1.5-35b-a3b-cybertiel-mtpv2-ice-19g"
+discover_models = false
+api_key = ""
+
+[[linken-pipeline.models]]
+id = "ornith-1.5-35b-a3b-cybertiel-mtpv2-ice-19g"
+tier = "weak"
+context_window = 262144
+max_output_tokens = 262144
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+
+[linken-pipeline.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[[linken-pipeline.models]]
+id = "swift-qwen3.8-27b-uncensored-ud-iq3-xxs"
+tier = "weak"
+context_window = 262144
+max_output_tokens = 262144
+supports_tool_examples = true
+supports_thinking = true
+requires_thinking = false
+
+[linken-pipeline.models.thinking_fields]
+low = {"reasoning_effort" = "low"}
+medium = {"reasoning_effort" = "medium"}
+high = {"reasoning_effort" = "high"}
+xhigh = {"reasoning_effort" = "xhigh"}
+
+[acme-no-models]
+display_name = "ACME (no models)"
+protocol = "openai"
+base_url = "https://api.acme.test/v1"
+discover_models = false
+api_key = ""
+
+[gadget-empty]
+display_name = "Gadget Empty"
+protocol = "openai"
+base_url = "https://api.gadget.test"
+discover_models = false
+api_key = ""
+
+[legacy-ai]
+display_name = "Legacy AI"
+protocol = "openai"
+base_url = "https://legacy.test/v1"
+default_model = "legacy-small"
+discover_models = false
+api_key = ""
+
+[[legacy-ai.models]]
+id = "legacy-small"
+tier = "medium"
+context_window = 8192
+supports_tool_examples = false
+supports_thinking = false
+
+pricing_cache_read = 0.0
+
+[[legacy-ai.models]]
+id = "legacy-mini"
+tier = "medium"
+supports_tool_examples = true

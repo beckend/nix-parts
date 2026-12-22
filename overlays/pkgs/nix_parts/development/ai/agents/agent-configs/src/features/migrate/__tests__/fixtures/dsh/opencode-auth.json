@@ -1,0 +1,29 @@
+{
+  "jedai-buildathon": {
+    "type": "api",
+    "key": "sk-test-0002-2"
+  },
+  "zhipuai-coding-plan-custom": {
+    "type": "api",
+    "key": "sk-test-0005-5"
+  },
+  "minimax-china": {
+    "type": "api",
+    "key": "sk-test-0006-6"
+  },
+  "minimax-global": {
+    "type": "api",
+    "key": "sk-test-0007-7"
+  },
+  "xiaomi-custom": {
+    "type": "api",
+    "key": "sk-test-0008-8"
+  },
+  "github-copilot": {
+    "type": "oauth",
+    "access": "gho_testaccess0000",
+    "refresh": "gho_testrefresh0000",
+    "expires": 0,
+    "enterpriseUrl": "hexagon-test.ghe.example"
+  }
+}

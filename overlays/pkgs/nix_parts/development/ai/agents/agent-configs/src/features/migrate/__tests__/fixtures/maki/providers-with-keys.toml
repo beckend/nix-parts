@@ -1,0 +1,16 @@
+# Fixture: a prior generated providers.toml with API keys set (and one blank).
+# Used to verify that regeneration preserves api_key per slug.
+[minimax-global]
+display_name = "MiniMax (Global)"
+protocol = "anthropic"
+api_key = "sk-test-minimax-123"
+
+[linken]
+display_name = "linken_1"
+protocol = "openai"
+api_key = ""
+
+[zhipuai-coding-plan-custom]
+display_name = "Z.AI (Zhipu AI Coding Plan - Custom)"
+protocol = "anthropic"
+api_key = "sk-test-zhipu-456"

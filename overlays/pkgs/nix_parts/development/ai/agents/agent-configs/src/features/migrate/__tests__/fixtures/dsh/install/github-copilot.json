@@ -1,0 +1,40 @@
+{
+  "anthropic-messages": {
+    "chat:claude-sonnet-5": {
+      "id": "claude-sonnet-5",
+      "name": "Claude Sonnet 5",
+      "api": "anthropic-messages",
+      "baseUrl": "https://api.individual.githubcopilot.com",
+      "contextWindow": 1000000,
+      "maxTokens": 128000,
+      "type": "chat"
+    },
+    "chat:claude-haiku-4.5": {
+      "id": "claude-haiku-4.5",
+      "name": "Claude Haiku 4.5",
+      "api": "anthropic-messages",
+      "baseUrl": "https://api.individual.githubcopilot.com",
+      "contextWindow": 200000,
+      "maxTokens": 64000,
+      "type": "chat"
+    },
+    "image:claude-render": {
+      "id": "claude-render",
+      "name": "Claude Render",
+      "api": "anthropic-messages",
+      "contextWindow": 200000,
+      "type": "image"
+    }
+  },
+  "openai-completions": {
+    "chat:kimi-k3": {
+      "id": "kimi-k3",
+      "name": "Kimi K3",
+      "api": "openai-completions",
+      "baseUrl": "https://api.individual.githubcopilot.com",
+      "contextWindow": 1048576,
+      "maxTokens": 131072,
+      "type": "chat"
+    }
+  }
+}

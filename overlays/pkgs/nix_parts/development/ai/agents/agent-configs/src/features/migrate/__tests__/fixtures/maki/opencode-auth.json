@@ -1,0 +1,37 @@
+{
+  "github-copilot": {
+    "type": "oauth",
+    "access": "gho_test_copilotAccessToken0001",
+    "refresh": "gho_test_copilotAccessToken0001",
+    "expires": 0,
+    "enterpriseUrl": "hexagon.ghe.com"
+  },
+  "github-copilot-cloud": {
+    "type": "oauth",
+    "access": "gho_test_cloudAccessTokenABC123",
+    "refresh": "gho_test_cloudAccessTokenABC123",
+    "expires": 0
+  },
+  "github-copilot-divergent": {
+    "type": "oauth",
+    "access": "gho_test_shortLivedSessionToken",
+    "refresh": "gho_test_longLivedRefreshToken",
+    "expires": 0
+  },
+  "github-copilot-refresh-only": {
+    "type": "oauth",
+    "refresh": "gho_test_refreshOnlyToken",
+    "expires": 0,
+    "enterpriseUrl": "https://Upper.Example.GHE.com/"
+  },
+  "deepseek": {
+    "type": "api",
+    "key": "sk-test-deepseek-0001"
+  },
+  "github-copilot-empty": {
+    "type": "oauth",
+    "access": "",
+    "refresh": "",
+    "expires": 0
+  }
+}

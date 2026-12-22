@@ -1,0 +1,27 @@
+{
+  "github-copilot": {
+    "type": "oauth",
+    "access": "gho_testaccess0001",
+    "refresh": "gho_testrefresh0001",
+    "expires": "2099-01-01T00:00:00Z",
+    "availableModelIds": [
+      "gpt-4.1",
+      "claude-sonnet-4.5"
+    ]
+  },
+  "linken": {
+    "type": "api",
+    "key": "sk-test-variant-0002"
+  },
+  "anthropic": {
+    "type": "oauth",
+    "access": "sk-ant-oat01-testaccess0003",
+    "refresh": "sk-ant-ort01-testrefresh0003",
+    "expires": 4102444800000
+  },
+  "kimi-coding": {
+    "type": "oauth",
+    "access": "test-access-0004",
+    "expires": 4102444800000
+  }
+}
