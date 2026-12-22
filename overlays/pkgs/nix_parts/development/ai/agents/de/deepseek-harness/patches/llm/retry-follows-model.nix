@@ -66,28 +66,31 @@
       diff = ''
         --- a/lib/index.js
         +++ b/lib/index.js
-        @@ -80,6 +80,9 @@
+        @@ -80,6 +80,11 @@
          		signal.addEventListener("abort", onAbort, { once: true });
          	});
          }
         +function routeKeyOf(selection) {
         +	return selection === void 0 ? null : `''${selection.provider}/''${selection.model}`;
         +}
+        +/** A model switch must hold still this long before the wait it triggers ends: rapid toggles must not thrash retries. */
+        +const RETRY_SWITCH_DEBOUNCE_MS = 5000;
          const llmRetryStateSchema = z$1.record(z$1.string(), z$1.object({
          	retry: z$1.number().int().nonnegative(),
          	retryId: z$1.string()
-        @@ -123,8 +126,26 @@
+        @@ -123,8 +128,28 @@
          		active.add(tracked);
          		return tracked;
          	}
         +	async function waitForRouteChange(delayMs, fusedSignal, session, failedRoute) {
         +		let dispose = void 0;
+        +		let debounceTimer = void 0;
         +		const changed = new Promise((resolve) => {
         +			dispose = ctx.on("session/event", (eventSession, event) => {
         +				if (eventSession.id !== session.id || event.type !== "model/selection") return;
         +				if (routeKeyOf(event.data) === failedRoute) return;
-        +				dispose?.();
-        +				resolve();
+        +				clearTimeout(debounceTimer);
+        +				debounceTimer = setTimeout(resolve, RETRY_SWITCH_DEBOUNCE_MS);
         +			});
         +		});
         +		try {
@@ -95,6 +98,7 @@
         +			return expired === true ? "delay" : fusedSignal.aborted ? "aborted" : "switch";
         +		} finally {
         +			dispose?.();
+        +			clearTimeout(debounceTimer);
         +		}
         +	}
          	async function backoff(agent, turn, step, failure, provider, policy, policyKey, retry, retryId, delayMs, signal) {
@@ -103,7 +107,7 @@
          		const eventData = policy.mode === "normal" ? {
          			retryId,
          			turn,
-        @@ -148,7 +169,9 @@
+        @@ -148,7 +173,9 @@
          			failure
          		};
          		agent.session.append("llm/retry", eventData);
@@ -117,10 +121,12 @@
       '';
       expect = [
         "function routeKeyOf(selection) {"
+        "const RETRY_SWITCH_DEBOUNCE_MS = 5000;"
         "async function waitForRouteChange(delayMs, fusedSignal, session, failedRoute) {"
         "const failedRoute = routeKeyOf(agent.session.requestHeader()?.config);"
         "const waitMs = currentRoute !== null && currentRoute !== failedRoute ? 0 : delayMs;"
         "if (await waitForRouteChange(waitMs, fusedSignal, agent.session, failedRoute) === \"aborted\") return;"
+        "clearTimeout(debounceTimer);"
       ];
     }
   ];
