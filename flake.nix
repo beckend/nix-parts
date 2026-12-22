@@ -74,10 +74,52 @@
       #   nix build .#nix_parts.development.ai.agents.de.deepseek-harness
       legacyPackages = for-each-system pkgs-for-system;
 
+      # The flat runnable packages (legacyPackages cannot serve `nix run`,
+      # which needs this flat `packages` output):
+      #   nix run .#agent-configs -- paths
+      packages = for-each-system (
+        system:
+        let
+          pkgs = pkgs-for-system system;
+          agent-configs = pkgs.nix_parts.development.ai.agents.agent-configs;
+        in
+        {
+          default = agent-configs;
+          inherit agent-configs;
+        }
+      );
+
       devShells = for-each-system (
         system:
-        import ./flake/dev_shell.nix {
+        let
           pkgs = pkgs-for-system system;
+        in
+        {
+          default = import ./flake/dev_shell.nix {
+            pkgs = pkgs-for-system system;
+          };
+
+          # The agent-configs crate's own toolchain shell, with the LLVM
+          # tools for coverage (cargo-llvm-cov reads LLVM_COV/LLVM_PROFDATA;
+          # the tools come from nixpkgs' rustc so the profile format matches
+          # the compiler by construction — the crate_verify pattern).
+          agent-configs =
+            let
+              rust-llvm-tools = pkgs.rustc.llvmPackages.llvm;
+            in
+            pkgs.mkShell {
+              packages = with pkgs; [
+                (rust-bin.stable.latest.minimal)
+                rust-analyzer
+                cargo-watch
+                cargo-edit
+                cargo-llvm-cov
+                pkgs.nix_parts.development.ai.agents.agent-configs
+              ];
+              RUST_SRC_PATH = "${pkgs.rust-bin.stable.latest.rust-src}/lib/rustlib/src/rust/library";
+              LLVM_COV = "${rust-llvm-tools}/bin/llvm-cov";
+              LLVM_PROFDATA = "${rust-llvm-tools}/bin/llvm-profdata";
+            };
         }
       );
 
