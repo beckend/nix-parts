@@ -95,9 +95,7 @@
           pkgs = pkgs-for-system system;
         in
         {
-          default = import ./flake/dev_shell.nix {
-            pkgs = pkgs-for-system system;
-          };
+          default = (import ./flake/dev_shell.nix { inherit pkgs; }).default;
 
           # The agent-configs crate's own toolchain shell, with the LLVM
           # tools for coverage (cargo-llvm-cov reads LLVM_COV/LLVM_PROFDATA;
