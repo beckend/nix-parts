@@ -85,7 +85,7 @@
       diff = ''
         --- a/lib/index.js
         +++ b/lib/index.js
-        @@ -201,6 +201,21 @@
+        @@ -202,6 +202,21 @@
          		return state.pending ?? state.lastUsed;
          	}
          };
@@ -107,7 +107,7 @@
          function routeLabel(route, other) {
          	return route.provider === other.provider ? route.model : `''${route.provider}/''${route.model}`;
          }
-        @@ -235,7 +250,8 @@
+        @@ -236,7 +251,8 @@
          		if (decision.kind === "reject" || signal.aborted) return decision;
          		if (decision.messages.length === 0 && (step === 1 || messages.length > 0)) return decision;
          		const previous = agent.session.requestHeader()?.config;
@@ -117,7 +117,7 @@
          		const admitted = decision.messages;
          		const snapshot = admitted.findIndex((message) => "form" in message.source && message.source.form === "snapshot");
          		const at = snapshot === -1 ? admitted.length : snapshot;
-        @@ -243,7 +259,7 @@
+        @@ -244,7 +260,7 @@
          			...decision,
          			messages: [
          				...admitted.slice(0, at),
@@ -126,12 +126,12 @@
          				...admitted.slice(at)
          			]
          		};
-        @@ -832,4 +848,4 @@
+        @@ -834,4 +850,4 @@
          	}
          };
          //#endregion
-        -export { AgentModel, AgentRegistry, AgentRegistry as default, agentCarrier, agentEvents, assembleContextFor, emitAgentEvent, foldConsumedWork, foldConsumedWorkForEvent, installModelSelection, modelSelectionProjectionDefinition };
-        +export { AgentModel, AgentRegistry, AgentRegistry as default, agentCarrier, agentEvents, assembleContextFor, emitAgentEvent, foldConsumedWork, foldConsumedWorkForEvent, installModelSelection, modelSelectionProjectionDefinition, resolveCurrentSelection };
+        -export { AgentModel, AgentRegistry, AgentRegistry as default, agentEvents, assembleContextFor, emitAgentEvent, foldConsumedWork, foldConsumedWorkForEvent, installModelSelection, modelSelectionProjectionDefinition };
+        +export { AgentModel, AgentRegistry, AgentRegistry as default, agentEvents, assembleContextFor, emitAgentEvent, foldConsumedWork, foldConsumedWorkForEvent, installModelSelection, modelSelectionProjectionDefinition, resolveCurrentSelection };
       '';
       expect = [
         "function resolveCurrentSelection(agent, fallback) {"
@@ -205,10 +205,10 @@
          import { isDeepStrictEqual } from "node:util";
          import { brandString } from "@deepseek-ai/dsh-brand";
         +import { resolveCurrentSelection } from "@deepseek-ai/dsh-agent";
+         import { ROLE_OVERHEAD, estimateContent, estimateToolsTokens } from "@deepseek-ai/dsh-token-meter/estimate";
          import { SessionSeq } from "@deepseek-ai/dsh-session";
          //#region lib/types/answered-route.js
-         /**
-        @@ -789,14 +790,17 @@
+        @@ -1321,14 +1322,17 @@
          }
          /**
          * Resolve the route that summarizes the conversation and selects its policy
@@ -229,21 +229,8 @@
         -	return completeRoute(answered ?? void 0) ?? routedTarget(agent.session) ?? completeRoute(agent.options);
         +	return completeRoute(resolveCurrentSelection(agent)) ?? completeRoute(answered ?? void 0) ?? routedTarget(agent.session) ?? completeRoute(agent.options);
          }
-         const thresholdRatioSchema = z.number();
-         const headroomTokensSchema = z.number().step(1).min(0);
-        @@ -947,9 +951,9 @@
-         	* Summarize the replayed conversation region through a direct one-shot
-         	* `ctx.llm.stream()` call whose prefix reuses the conversation's own system
-         	* prompt, tools, and messages so the provider's KV cache is not invalidated.
-        -	* Without a configured summary target the call goes to the route recorded
-        -	* on the latest assistant message, then the latest request header, then the
-        -	* agent options. A model selected for a later request is not used.
-        +	* Without a configured summary target the call goes to the Agent's CURRENT
-        +	* model selection, then to the route recorded on the latest assistant
-        +	* message, then the latest request header, then the agent options.
-         	* Override this sole hook for a template or remote summarizer.
-         	* @param input - replayed conversation prefix (system, tools, and leading messages) to condense.
-         	* @param agent - supplies the session history, fallback model, and session id.
+         /** Schemas of the policy fields shared by the default policy and exact model overrides. */
+         const policySchemas = {
       '';
       expect = [
         "import { resolveCurrentSelection } from \"@deepseek-ai/dsh-agent\";"

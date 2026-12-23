@@ -49,7 +49,7 @@ let
   # The patch set in patches/ is a diff against the PRISTINE bundles of the
   # pinned release, so every patch is re-checked against this release's
   # bundles on this bump.
-  dsh-version = "0.3.0-rc.4";
+  dsh-version = "0.4.0-alpha.1";
 
   # The upstream tarball is fetched at BUILD time and pinned by hash, so the
   # artifact the wrapper installs is the one nix verified byte for byte --
@@ -71,7 +71,7 @@ let
   # cordis note above).
   dsh-tarball = fetchurl {
     url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${dsh-version}.tgz";
-    hash = "sha256-tPsdRBoiSa0Pv9rb5Dli3JNh7JAYaSG5yOk9YVrOg4I=";
+    hash = "sha256-BjcrFn3mc9ikoosYFoJ1ph0jqWAWemWW6ZUrIGtDFcc=";
   };
   dsh-tarball-name = "dsh-${dsh-version}.tgz";
 

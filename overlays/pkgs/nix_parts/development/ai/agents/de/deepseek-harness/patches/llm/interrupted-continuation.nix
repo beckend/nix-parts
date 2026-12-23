@@ -89,7 +89,7 @@
       diff = ''
         --- a/lib/index.js
         +++ b/lib/index.js
-        @@ -544,6 +544,58 @@
+        @@ -542,6 +542,58 @@
          		default: return assertNever(cause);
          	}
          }
@@ -148,8 +148,8 @@
          /** Drives one session through turn and step boundaries. */
          var ReactLoopAgent = class {
          	loopCtx;
-        @@ -1797,7 +1849,8 @@
-         				if (!this.ownership.isActive()) throw new Error("agent loop is not active");
+        @@ -1537,7 +1589,8 @@
+         				if (resume) await data.flush();
          				const owned = data;
          				data = void 0;
         -				return await this.initializeAgent(ownerCtx, {
@@ -157,16 +157,16 @@
         +				const published = await this.initializeAgent(ownerCtx, {
          					session: preparation.session,
          					data: owned,
-         					agentOptions: options.agentOptions ?? {},
-        @@ -1805,6 +1858,8 @@
-         					signal: options.signal,
-         					source: "resume"
+         					agentOptions,
+        @@ -1545,6 +1598,8 @@
+         					signal,
+         					source: resume ? "resume" : "startup"
          				});
         +				if (interrupted) published.agent.send(interruptedContinuation(), "next-step", true);
         +				return published;
-         			} finally {
-         				preparation?.[Symbol.dispose]();
-         				await data?.close().catch(() => {});
+         			} catch (e_1) {
+         				env_1.error = e_1;
+         				env_1.hasError = true;
       '';
       expect = [
         "function interruptedContinuation() {"

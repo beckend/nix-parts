@@ -68,6 +68,60 @@
       ];
     }
     {
+      kind = "replace";
+      target = "dsh-repeat-tool-reminder/lib/index.js";
+      needle = "const CHARS_PER_TOKEN = 4;";
+      replacement = "const CHARS_PER_TOKEN = 2.6;";
+      expect = [
+        "const CHARS_PER_TOKEN = 2.6;"
+      ];
+    }
+    {
+      kind = "replace";
+      target = "dsh-session-persistence-jsonl/lib/worker.cjs";
+      needle = "const CHARS_PER_TOKEN = 4;";
+      replacement = "const CHARS_PER_TOKEN = 2.6;";
+      expect = [
+        "const CHARS_PER_TOKEN = 2.6;"
+      ];
+    }
+    {
+      kind = "replace";
+      target = "dsh-llm/lib/types/output-cap.js";
+      needle = "const CHARS_PER_TOKEN = 4;";
+      replacement = "const CHARS_PER_TOKEN = 2.6;";
+      expect = [
+        "const CHARS_PER_TOKEN = 2.6;"
+      ];
+    }
+    {
+      kind = "replace";
+      target = "dsh-llm/lib/index.js";
+      needle = "const CHARS_PER_TOKEN = 4;";
+      replacement = "const CHARS_PER_TOKEN = 2.6;";
+      expect = [
+        "const CHARS_PER_TOKEN = 2.6;"
+      ];
+    }
+    {
+      kind = "replace";
+      target = "dsh-tmux-context/lib/index.js";
+      needle = "const CHARS_PER_TOKEN = 4;";
+      replacement = "const CHARS_PER_TOKEN = 2.6;";
+      expect = [
+        "const CHARS_PER_TOKEN = 2.6;"
+      ];
+    }
+    {
+      kind = "replace";
+      target = "dsh-session-persistence-sqlite/lib/worker.cjs";
+      needle = "const CHARS_PER_TOKEN = 4;";
+      replacement = "const CHARS_PER_TOKEN = 2.6;";
+      expect = [
+        "const CHARS_PER_TOKEN = 2.6;"
+      ];
+    }
+    {
       kind = "verify";
       absent = [ "const CHARS_PER_TOKEN = 4;" ];
     }
