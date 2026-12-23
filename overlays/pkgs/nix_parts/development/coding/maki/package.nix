@@ -30,8 +30,8 @@ let
   makiSrc = fetchFromGitHub {
     owner = "beckend";
     repo = "maki";
-    rev = "f0c868c622dccf31b3060c3469a03ab274adcce9";
-    hash = "sha256-/jAwLv0aDCKdxt429V2AgudQH06XjCCrjOH7Gr/T684=";
+    rev = "fb6d9b18bc66f1a136d5d0c3acba686420e91787";
+    hash = "sha256-3f357hcCBRUe6WJQHyw0YuxsJXWqaxiARhLp87yaQfM=";
   };
 in
 
