@@ -15,6 +15,7 @@
   perl,
   cmake,
   python3,
+  cargo-nextest,
   stdenv,
   nix-update-script,
 }:
@@ -30,14 +31,14 @@ let
   makiSrc = fetchFromGitHub {
     owner = "beckend";
     repo = "maki";
-    rev = "a5f57474c4aff896f7570a8c569435779855d9b6";
-    hash = "sha256-Twi9g5hLn1R6/lmkDjw6c8OfrxgWHq6glwTCa7rHVHo=";
+    rev = "86bad7c0be73550b834aa97ee486a88982841614";
+    hash = "sha256-lPBEZoKvAqrja1MFo4xwZoe6m7U4yOkCZgb2WtE6Ey0=";
   };
 in
 
 maki-rust-platform.buildRustPackage {
   pname = "maki";
-  version = "1.0.25-fork";
+  version = "1.0.27-fork";
 
   src = makiSrc;
 
@@ -66,9 +67,24 @@ maki-rust-platform.buildRustPackage {
     # pyo3, the Python sandbox's binding, needs an interpreter to build
     # against.
     python3
+    # The test suite runs under nextest, which gives every test a process of
+    # its own. See the check phase below.
+    cargo-nextest
   ];
 
   dontUseCmakeConfigure = true;
+
+  # The suite needs a process per test: `isolated_home` points the per-user
+  # directories at a temp dir, and under `cargo test` one process serves
+  # every test in a binary, so an earlier test can fix the base dirs to the
+  # real home first. The suite refuses to run that way, so the check runs
+  # under nextest, which is how `just test` runs it. The scope matches the
+  # default check phase: the root package's own tests.
+  checkPhase = ''
+    runHook preCheck
+    cargo nextest run --release -p maki
+    runHook postCheck
+  '';
 
   buildInputs = [
     stdenv.cc.cc.lib
