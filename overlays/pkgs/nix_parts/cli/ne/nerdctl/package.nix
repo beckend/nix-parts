@@ -15,6 +15,7 @@
   iptables,
   lib,
   makeWrapper,
+  passt,
   rootlesskit,
   runc,
   slirp4netns,
@@ -94,18 +95,28 @@ buildGoModule rec {
       cniPath = lib.makeBinPath [ cni-plugins ];
 
       # PATH for containerd-rootless-setuptool.sh
+      # rootlesskit: the setuptool invokes it directly (its "check"
+      # subcommand and the overlayfs probe) -- it is NOT in the inherited
+      # PATH of a bare user session, so the packaged script must carry it.
+      # passt: pasta/pesto (and rootlessctl from the rootlesskit bin for
+      # pesto introspection) must resolve for pasta-mode installs.
       setupToolPath = lib.makeBinPath (
         basePkgs
         ++ [
           buildkit
+          passt
           runc
           crun
+          rootlesskit
           "/run/wrappers"
           unixtools.getopt
         ]
       );
 
       # PATH for containerd-rootless.sh
+      # passt is here because rootlesskit resolves its pasta/pesto helpers
+      # via LookPath in the parent process (this script's PATH); without it
+      # --net=pasta fails with "pasta-binary: not found".
       containerdPath = lib.makeBinPath [
         "/run/wrappers"
         containerd
@@ -116,6 +127,7 @@ buildGoModule rec {
         gnugrep
         iproute2
         iptables
+        passt
         rootlesskit
         slirp4netns
         unixtools.getopt
@@ -169,13 +181,23 @@ buildGoModule rec {
       # which is required for buildkitd's EUID==0 check to pass.
       sed -i -e '/--disable-host-loopback/d' $out/bin/containerd-rootless.sh
 
-      # Default CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS to --port-driver=slirp4netns
-      # in the setuptool-generated systemd unit. Without a port driver, nerdctl's
-      # OCI hook panics (nil deref in getPortMapOpts) when -p is used. The default
-      # is only applied when the user has not set the env var explicitly.
+      # Default CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS in the setuptool-generated
+      # systemd unit to pasta networking: --net=pasta --port-driver=pesto.
+      # pesto (passt's port daemon) serves the same rootlesskit PortManager API
+      # nerdctl's OCI hook drives for -p (pkg/rootlessutil/port_linux.go), which
+      # the "implicit" driver does NOT (it auto-forwards every bound port and
+      # breaks nerdctl run -p). Without a port driver, nerdctl's OCI hook panics
+      # (nil deref in getPortMapOpts) when -p is used. The default is only
+      # applied when the user has not set the env var explicitly; existing
+      # installed units keep whatever they were installed with. Opt back out
+      # with CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS="--port-driver=slirp4netns"
+      # at setuptool-install time (slirp4netns stays on PATH).
+      # The value is quoted: a multi-token assignment without quotes makes
+      # systemd split the line at the space and DROP the second token
+      # ("Invalid environment assignment, ignoring: --port-driver=pesto").
       # The ''$ escapes produce literal $ characters in the output string so
       # bash parameter expansion works correctly at setuptool runtime.
-      sed -i -e 's|Environment=CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS=''${CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS:-}|Environment=CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS=''${CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS:---port-driver=slirp4netns}|' $out/bin/containerd-rootless-setuptool.sh
+      sed -i -e 's|Environment=CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS=''${CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS:-}|Environment=CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS="''${CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS:---net=pasta --port-driver=pesto}"|' $out/bin/containerd-rootless-setuptool.sh
 
       # Create wrapped buildkitd binary with proper environment
       # This ensures CNI_PATH and all runtime deps are available for rootless mode
