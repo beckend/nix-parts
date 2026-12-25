@@ -71,7 +71,7 @@
         +					}
         +				}
         +			},
-        +			...sandbox.escalationModes.length > 0 ? sandbox.schemaFields() : {}
+        +			...sandbox.escalationModes.length > 0 ? ESCALATION_SCHEMA_FIELDS.operation : {}
         +		},
         +		output: {
         +			schema: {
