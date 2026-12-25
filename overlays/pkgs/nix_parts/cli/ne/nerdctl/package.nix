@@ -181,6 +181,13 @@ buildGoModule rec {
       # which is required for buildkitd's EUID==0 check to pass.
       sed -i -e '/--disable-host-loopback/d' $out/bin/containerd-rootless.sh
 
+      # Optional child-side hook: sourced right before containerd is exec'd
+      # inside the rootlesskit child mount namespace. Consumers that need
+      # extra bind mounts the upstream script does not know about (the
+      # fleet's nix-snapshotter integration binds its /run and data dirs)
+      # point CONTAINERD_ROOTLESS_CHILD_HOOK at a shell snippet.
+      sed -i -e 's|exec containerd "\$@"$|if [ -n "''${CONTAINERD_ROOTLESS_CHILD_HOOK:-}" ]; then . "''${CONTAINERD_ROOTLESS_CHILD_HOOK}"; fi; exec containerd "$@"|' $out/bin/containerd-rootless.sh
+
       # Default CONTAINERD_ROOTLESS_ROOTLESSKIT_FLAGS in the setuptool-generated
       # systemd unit to pasta networking: --net=pasta --port-driver=pesto.
       # pesto (passt's port daemon) serves the same rootlesskit PortManager API
