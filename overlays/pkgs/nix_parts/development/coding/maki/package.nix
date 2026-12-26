@@ -31,14 +31,14 @@ let
   makiSrc = fetchFromGitHub {
     owner = "beckend";
     repo = "maki";
-    rev = "1d559f5db2f89d0dc2e3d6c88e2969bd8a054e55";
-    hash = "sha256-2EdiAJjTMYAi1GZigUnEGB+1Es3AC/4XlQW8FkcE2nY=";
+    rev = "50d34c56203d628b7d51d6a7d5f0459a5e365e18";
+    hash = "sha256-ntVkovPZBanavA28WCa6pfVHYkePKMDCb361ERx02iM=";
   };
 in
 
 maki-rust-platform.buildRustPackage {
   pname = "maki";
-  version = "1.0.28-fork";
+  version = "1.0.29-fork";
 
   src = makiSrc;
 
