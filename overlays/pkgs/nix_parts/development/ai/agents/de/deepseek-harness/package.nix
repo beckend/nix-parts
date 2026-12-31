@@ -5,6 +5,7 @@
   bun,
   fetchurl,
   patch,
+  lib,
 }:
 
 let
@@ -15,8 +16,9 @@ let
 
   # Pinned, not `@latest`: the patches in patches/ rewrite the published
   # bundles and would silently stop matching on the next upstream release.
-  # 0.3.0-rc.4 is the newest release published anywhere -- the `next`
-  # dist-tag points at it, and the `latest` tag trails at 0.3.0-rc.3.
+  # 0.4.1-alpha.1 is the newest release published anywhere -- the `alpha`
+  # dist-tag points at it, and the `latest` and `next` tags trail at
+  # 0.4.0-rc.2.
   #
   # The pin is not only the harness version: it decides which CORDIS the
   # harness runs against. The `~` range is the thing to watch rather than the
@@ -31,25 +33,25 @@ let
   # with "next is not a function". The preview notice's acknowledgement is a
   # settings write, so the notice could not be dismissed.
   #
-  # 0.3.0-rc.4 declares `~4.2.1`, which semver-expands to `>=4.2.1 <4.3.0`.
-  # Cordis 4.2.1 -- the one version in that range -- was published on
-  # 2026-12-15 16:16, which is BEFORE rc.3 (2026-12-16 08:47) and two days
-  # before rc.4 itself (2026-12-17 12:17), so the range resolves onto the
-  # cordis both were built against, and no later 4.2.x is published, so it
-  # cannot drift onto one. The ordering the line has always relied on --
-  # cordis first, then the harness -- holds. (rc.2 declared `~4.2.0`; the
-  # 4.2.1 release it feared has since landed, upstream moved to it, and the
-  # prediction in this comment's previous edition is what the bump to rc.3's
-  # line followed.)
+  # 0.4.1-alpha.1 declares `~4.3.1-alpha.1`, which semver-expands to
+  # `>=4.3.1-alpha.1 <4.4.0`. Cordis 4.3.1-alpha.1 -- the one version in
+  # that range so far -- was published on 2026-12-29 12:41, which is BEFORE
+  # the harness itself (2026-12-29 13:36), so the ordering the line has
+  # always relied on -- cordis first, then the harness -- holds. A range
+  # that names a prerelease tuple resolves onto its later prereleases too,
+  # so a future cordis 4.3.1-alpha.2 or a stable 4.3.1 WILL satisfy it and
+  # drift; that is the thing to re-check on the next bump.
   #
-  # The plugin siblings moved in step (cordis-plugin-include/loader 1.2.1,
-  # cordis-plugin-timer 1.3.1), and the pristine tree resolves exactly those,
-  # so the whole cordis family is the one rc.4 was built against.
+  # The plugin siblings moved in step (cordis-plugin-loader 1.3.1-alpha.1,
+  # cordis 4.3.1-alpha.1, cordis-plugin-timer 1.4.1-alpha.1,
+  # cordis-plugin-include 1.3.1-alpha.1 -- published in that order, all
+  # ahead of the harness), and the pristine tree resolves exactly those, so
+  # the whole cordis family is the one 0.4.1-alpha.1 was built against.
   #
   # The patch set in patches/ is a diff against the PRISTINE bundles of the
   # pinned release, so every patch is re-checked against this release's
   # bundles on this bump.
-  dsh-version = "0.4.0-alpha.1";
+  dsh-version = "0.4.1-alpha.1";
 
   # The upstream tarball is fetched at BUILD time and pinned by hash, so the
   # artifact the wrapper installs is the one nix verified byte for byte --
@@ -60,8 +62,9 @@ let
   # This is the one thing a version bump must change, so it is the one thing
   # a build can check: a bump that forgets it fails HERE, loudly, instead of
   # silently installing an unpinned artifact at runtime. To bump: set the hash
-  # below to the dummy `sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=`,
-  # build, and copy the `got:` hash the build reports back into it.
+  # below to `lib.fakeHash` (the dummy
+  # `sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=`), build, and copy
+  # the `got:` hash the build reports back into it.
   #
   # Only the top-level package is pinned HERE. The transitive dependencies are
   # resolved by bun from the registry at install time, because the patches
@@ -71,7 +74,7 @@ let
   # cordis note above).
   dsh-tarball = fetchurl {
     url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${dsh-version}.tgz";
-    hash = "sha256-BjcrFn3mc9ikoosYFoJ1ph0jqWAWemWW6ZUrIGtDFcc=";
+    hash = "sha256-QjB6hTpaYEqiLGiLfGRipX6a2TzPlB2J3KAk1u6jTDA=";
   };
   dsh-tarball-name = "dsh-${dsh-version}.tgz";
 

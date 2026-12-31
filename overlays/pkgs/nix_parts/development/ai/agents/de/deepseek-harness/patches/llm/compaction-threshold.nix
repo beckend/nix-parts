@@ -1,6 +1,6 @@
 # The compaction threshold lands at NINETY PER CENT of the context window.
 #
-# Upstream's default is 80 %: `resolveCompactSpec` computes
+# Through 0.4.0 upstream's default was 80 %: `resolveCompactSpec` computes
 #
 #   messageBudgetTokens = contextWindow - reservedCompletionTokens
 #   pressureBudgetTokens = messageBudgetTokens - headroomTokens
@@ -15,15 +15,32 @@
 # 514944 (90 %), but the pressure budget with the stock 64K headroom gives
 # 490240, and the smaller of the two wins. Raising the ratio alone would
 # have moved the trigger from 80 % to 85.7 % and stopped there. The headroom
-# has to shrink for the ratio to mean anything, so it goes to 32768 --
-# which is also the summarizer's own output cap, since the compaction
-# engine derives `maxTokens` from the headroom, and a summary of a
-# 572160-token conversation in 32K tokens is ample.
+# has to shrink for the ratio to mean anything, so it goes to 32768.
 #
 # With both, the trigger is floor(min(572160 * 0.9, 572160 - 16384 - 32768))
 # = floor(min(514944, 523008)) = 514944, which is 90.0 % of the window, and
 # the 8064 tokens of slack that remain between the trigger and the pressure
 # budget are left for the request's own completion.
+#
+# 0.4.1-alpha.1 ADOPTED the house values: `DEFAULT_THRESHOLD_RATIO = .9` and
+# `DEFAULT_HEADROOM_TOKENS = 32768` are upstream's own defaults now, so the
+# diff this patch once carried degenerated -- its context lines were the old
+# bytes -- and is gone. Two things remain.
+#
+# The summary output cap. Upstream derived maxTokens from the headroom
+# (`config.maxTokens ?? headroomTokens`), so the 32K headroom capped
+# summaries at 32K too. 0.4.1-alpha.1 decoupled the two
+# (`config.maxTokens ?? config.headroomTokens ?? DEFAULT_SUMMARY_TOKENS`)
+# and gave the cap its own default of 65536 -- double what the house ran.
+# This patch pins `DEFAULT_SUMMARY_TOKENS` back to 32768: the compaction
+# engine's summary of a 572160-token conversation in 32K tokens is ample,
+# and the cap is the summarizer's own request, charged to the summary
+# model's window -- not to the conversation's.
+#
+# The presence guard. The expect list asserts the house values ARE upstream's
+# defaults (.9, headroom 32768, summary cap 32768), so a later release that
+# moves any of them is reported loudly instead of silently re-costing
+# compaction; the closing verify keeps the pre-0.4.1 bytes out of the tree.
 #
 # The per-route reserves are not changed here, so a route whose output
 # reserve is a large share of its window still cannot reach 90 %: the
@@ -41,36 +58,17 @@
 # sets was being crossed at 57 % of the window.
 {
   name = "compaction-threshold";
-  summary = "compaction at 90% of the context window instead of 80%";
+  summary = "compaction at 90% of the context window; the summary cap stays 32K";
   steps = [
     {
-      kind = "diff";
+      kind = "replace";
       target = "dsh-compaction-basic/lib/index.js";
-      diff = ''
-        --- a/lib/index.js
-        +++ b/lib/index.js
-        @@ -43,7 +43,7 @@
-         * @module @deepseek-ai/dsh-compaction-basic/config
-         */
-         /** Default request-pressure fraction for every routed model. */
-        -const DEFAULT_THRESHOLD_RATIO = .8;
-        +const DEFAULT_THRESHOLD_RATIO = .9;
-         /** Default verbatim-tail fraction for every routed model. */
-         const DEFAULT_RETAIN_RATIO = .16;
-         /** Fields shared by top-level defaults and exact-target overrides. */
-        @@ -91,7 +91,7 @@
-        	validateKeys(config, BASIC_COMPACT_CONFIG_KEYS, "BasicCompactionConfig");
-        	validatePolicy(config, "BasicCompactionConfig");
-        	if (config.auto !== void 0 && typeof config.auto !== "boolean") throw new Error("BasicCompactionConfig: auto must be a boolean");
-        -	const headroomTokens = config.headroomTokens ?? 65536;
-        +	const headroomTokens = config.headroomTokens ?? 32768;
-        	const maxTokens = config.maxTokens ?? headroomTokens;
-        	assertPositiveInteger("BasicCompactionConfig.maxTokens (explicit or from headroomTokens)", maxTokens);
-        	const thresholdRatio = config.thresholdRatio ?? DEFAULT_THRESHOLD_RATIO;
-      '';
+      needle = "const DEFAULT_SUMMARY_TOKENS = 65536;";
+      replacement = "const DEFAULT_SUMMARY_TOKENS = 32768;";
       expect = [
         "const DEFAULT_THRESHOLD_RATIO = .9;"
-        "const headroomTokens = config.headroomTokens ?? 32768;"
+        "const DEFAULT_HEADROOM_TOKENS = 32768;"
+        "const DEFAULT_SUMMARY_TOKENS = 32768;"
       ];
     }
     {
@@ -78,6 +76,7 @@
       absent = [
         "const DEFAULT_THRESHOLD_RATIO = .8;"
         "const headroomTokens = config.headroomTokens ?? 65536;"
+        "const DEFAULT_SUMMARY_TOKENS = 65536;"
       ];
     }
   ];

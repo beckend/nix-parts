@@ -79,7 +79,7 @@
         @@ -9,9 +9,9 @@
          import z from '@deepseek-ai/schemastery';
          import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout';
-         import { EMPTY_RESPONSE_CODE, RETRY_CODE_CHOICES } from "./error.js";
+         import { EMPTY_RESPONSE_CODE, RETRY_CODE_CHOICES } from './error.js';
         -const DEFAULT_MAX_RETRIES = 5;
         +const DEFAULT_MAX_RETRIES = 100;
          const DEFAULT_INITIAL_DELAY_MS = 500;

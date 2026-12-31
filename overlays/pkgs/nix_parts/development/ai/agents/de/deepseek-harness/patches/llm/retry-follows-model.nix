@@ -48,14 +48,23 @@
 # schedule, and upstream records it the same way before a wait it may never
 # finish. An early end simply does not use all of it.
 #
-# Aborts are unchanged: the turn's abort signal and the plugin lifetime signal
-# still end the wait with no retry decision, and the listener is removed on
-# every way out of the wait.
+# Aborts are unchanged: backoff's `signal` argument is the fused signal
+# upstream's recover() builds from the turn's abort and the executor fiber's
+# (`AbortSignal.any([signal, ctx.fiber.signal])`), so it still ends the wait
+# with no retry decision, and the listener is removed on every way out of
+# the wait.
 #
 # The file ships ONE runtime copy. The package's lib/types/index.js is a
 # tsc-built duplicate of the same code, but the exports map never resolves to
 # it ("." is lib/index.js, "./types" is lib/types/types.js), so it is dead at
 # runtime and is left at upstream's bytes.
+#
+# The diff is regenerated against 0.4.1-alpha.1's bundle: upstream moved the
+# fused-signal creation out of backoff (recover() fuses the turn abort with
+# ctx.fiber.signal and passes the result down), removed the tracked-wait
+# region the previous edition anchored on, and wrote the wait as
+# `cancellableDelay(delayMs, signal)`. The patch's intent is unchanged; only
+# its anchors and the signal the wait rides are new.
 {
   name = "retry-follows-model";
   summary = "a model switch ends a retry wait; the route is read at send";
@@ -78,10 +87,10 @@
          const llmRetryStateSchema = z$1.record(z$1.string(), z$1.object({
          	retry: z$1.number().int().nonnegative(),
          	retryId: z$1.string()
-        @@ -123,8 +128,28 @@
-         		active.add(tracked);
-         		return tracked;
-         	}
+        @@ -116,7 +121,27 @@
+         		}
+         	});
+         	const random = internals.random ?? Math.random;
         +	async function waitForRouteChange(delayMs, fusedSignal, session, failedRoute) {
         +		let dispose = void 0;
         +		let debounceTimer = void 0;
@@ -102,19 +111,18 @@
         +		}
         +	}
          	async function backoff(agent, turn, step, failure, provider, policy, policyKey, retry, retryId, delayMs, signal) {
-         		const fusedSignal = AbortSignal.any([signal, lifetime.signal]);
         +		const failedRoute = routeKeyOf(agent.session.requestHeader()?.config);
          		const eventData = policy.mode === "normal" ? {
          			retryId,
          			turn,
-        @@ -148,7 +173,9 @@
+        @@ -140,7 +165,9 @@
          			failure
          		};
          		agent.session.append("llm/retry", eventData);
-        -		if (!await cancellableDelay(delayMs, fusedSignal)) return;
+        -		if (!await cancellableDelay(delayMs, signal)) return;
         +		const currentRoute = routeKeyOf(agent.model?.current?.());
         +		const waitMs = currentRoute !== null && currentRoute !== failedRoute ? 0 : delayMs;
-        +		if (await waitForRouteChange(waitMs, fusedSignal, agent.session, failedRoute) === "aborted") return;
+        +		if (await waitForRouteChange(waitMs, signal, agent.session, failedRoute) === "aborted") return;
          		agent.session.append("llm/retry-started", {
          			retryId,
          			turn,
@@ -125,7 +133,7 @@
         "async function waitForRouteChange(delayMs, fusedSignal, session, failedRoute) {"
         "const failedRoute = routeKeyOf(agent.session.requestHeader()?.config);"
         "const waitMs = currentRoute !== null && currentRoute !== failedRoute ? 0 : delayMs;"
-        "if (await waitForRouteChange(waitMs, fusedSignal, agent.session, failedRoute) === \"aborted\") return;"
+        "if (await waitForRouteChange(waitMs, signal, agent.session, failedRoute) === \"aborted\") return;"
         "clearTimeout(debounceTimer);"
       ];
     }
