@@ -29,11 +29,10 @@ packages
   #
   # MERGE with what the host set already carries instead of replacing:
   # `inherit inputs` clobbers a host set's own flake inputs (a shallow
-  # // per attribute), and nexus-trade's dev containers read
-  # inputs.nix-snapshotter from theirs -- clobbered sets eval with
-  # "attribute 'nix-snapshotter' missing". Host inputs win on key
-  # conflicts; ours (nixpkgs via follows, systems) are the same bytes
-  # or absent on their side.
+  # // per attribute); host package sets read their own inputs.<name>,
+  # so clobbered sets eval with "attribute '<name>' missing". Host
+  # inputs win on key conflicts; ours (nixpkgs via follows, systems) are
+  # the same bytes or absent on their side.
   inputs = (prev.inputs or { }) // inputs;
 
   # The machine's real core count (per system), for packages that scale
