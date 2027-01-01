@@ -7,5 +7,6 @@
   command-compact-background = import ./command-compact-background.nix;
   subagent-model-notice = import ./subagent-model-notice.nix;
   subagent-model-selection = import ./subagent-model-selection.nix;
+  terminal-protocol-replies = import ./terminal-protocol-replies.nix;
   wildcard-bind = import ./wildcard-bind.nix;
 }
