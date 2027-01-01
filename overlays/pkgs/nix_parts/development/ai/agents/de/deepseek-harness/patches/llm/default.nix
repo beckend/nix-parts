@@ -5,6 +5,7 @@
 {
   compaction-threshold = import ./compaction-threshold.nix;
   current-model-selection = import ./current-model-selection.nix;
+  default-thinking-max = import ./default-thinking-max.nix;
   interrupted-continuation = import ./interrupted-continuation.nix;
   retry-follows-model = import ./retry-follows-model.nix;
   retry-policy = import ./retry-policy.nix;
