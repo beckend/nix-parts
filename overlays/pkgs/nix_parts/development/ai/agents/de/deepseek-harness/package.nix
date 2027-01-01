@@ -16,7 +16,7 @@ let
 
   # Pinned, not `@latest`: the patches in patches/ rewrite the published
   # bundles and would silently stop matching on the next upstream release.
-  # 0.4.1-alpha.1 is the newest release published anywhere -- the `alpha`
+  # 0.4.1-alpha.2 is the newest release published anywhere -- the `alpha`
   # dist-tag points at it, and the `latest` and `next` tags trail at
   # 0.4.0-rc.2.
   #
@@ -33,25 +33,26 @@ let
   # with "next is not a function". The preview notice's acknowledgement is a
   # settings write, so the notice could not be dismissed.
   #
-  # 0.4.1-alpha.1 declares `~4.3.1-alpha.1`, which semver-expands to
-  # `>=4.3.1-alpha.1 <4.4.0`. Cordis 4.3.1-alpha.1 -- the one version in
-  # that range so far -- was published on 2026-12-29 12:41, which is BEFORE
-  # the harness itself (2026-12-29 13:36), so the ordering the line has
+  # 0.4.1-alpha.2 declares `~4.3.1-alpha.3`, which semver-expands to
+  # `>=4.3.1-alpha.3 <4.4.0`. Cordis 4.3.1-alpha.3 -- the one version in
+  # that range so far -- was published on 2027-01-01 09:25, which is BEFORE
+  # the harness itself (2027-01-01 10:23), so the ordering the line has
   # always relied on -- cordis first, then the harness -- holds. A range
   # that names a prerelease tuple resolves onto its later prereleases too,
-  # so a future cordis 4.3.1-alpha.2 or a stable 4.3.1 WILL satisfy it and
+  # so a future cordis 4.3.1-alpha.4 or a stable 4.3.1 WILL satisfy it and
   # drift; that is the thing to re-check on the next bump.
   #
-  # The plugin siblings moved in step (cordis-plugin-loader 1.3.1-alpha.1,
-  # cordis 4.3.1-alpha.1, cordis-plugin-timer 1.4.1-alpha.1,
-  # cordis-plugin-include 1.3.1-alpha.1 -- published in that order, all
-  # ahead of the harness), and the pristine tree resolves exactly those, so
-  # the whole cordis family is the one 0.4.1-alpha.1 was built against.
+  # The plugin siblings moved in step (cordis-plugin-loader 1.3.1-alpha.3,
+  # cordis 4.3.1-alpha.3, cordis-plugin-timer 1.4.1-alpha.3,
+  # cordis-plugin-include 1.3.1-alpha.3, schemastery 3.21.1-alpha.3 --
+  # published in that order, all ahead of the harness), and the pristine
+  # tree resolves exactly those, so the whole cordis family is the one
+  # 0.4.1-alpha.2 was built against.
   #
   # The patch set in patches/ is a diff against the PRISTINE bundles of the
   # pinned release, so every patch is re-checked against this release's
   # bundles on this bump.
-  dsh-version = "0.4.1-alpha.1";
+  dsh-version = "0.4.1-alpha.2";
 
   # The upstream tarball is fetched at BUILD time and pinned by hash, so the
   # artifact the wrapper installs is the one nix verified byte for byte --
@@ -74,7 +75,7 @@ let
   # cordis note above).
   dsh-tarball = fetchurl {
     url = "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-${dsh-version}.tgz";
-    hash = "sha256-QjB6hTpaYEqiLGiLfGRipX6a2TzPlB2J3KAk1u6jTDA=";
+    hash = "sha256-hwtlO5hPAt83b1zn2f+ikl2Y9mke/5izyDDmzHzSbG8=";
   };
   dsh-tarball-name = "dsh-${dsh-version}.tgz";
 
